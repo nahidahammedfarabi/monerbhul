@@ -633,10 +633,16 @@
         </div>
       </div>
       <div>
-        <h4 class="text-sm font-semibold text-white mb-2" data-i18n="newsletterTitle">নতুন গল্প এলেই খবর পাও</h4>
-        <form id="newsletterForm" class="flex gap-2">
-          <input id="newsletterEmail" type="email" required placeholder="আপনার ইমেইল..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#080a0f] border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm transition shrink-0" data-i18n="btnJoin">যুক্ত হোন</button>
+        <h4 class="text-sm font-semibold text-white mb-2" data-i18n="newsletterTitle">গল্প লিখে পাঠাও</h4>
+        <form id="footerStoryForm" class="space-y-2">
+          <textarea id="footerStoryText" rows="3" required placeholder="আপনার ভৌতিক গল্প এখানে লিখুন..." class="w-full px-3 py-2.5 rounded-xl bg-[#080a0f] border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60 resize-none"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">monerbhul@gmail.com</span>
+            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm transition shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span data-i18n="btnJoin">পাঠিয়ে দিন</span>
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -809,8 +815,8 @@
         recentSent: "আপনার পাঠানো বার্তা (লোকাল প্রিভিউ)",
         footerTagline: "বাংলা ভৌতিক অ্যানিমেশন ও লোককথার আসর। YouTube-এ নতুন গল্প আপলোড হলেই এখানে অটোমেটিক যুক্ত হয়।",
         footerLinks: "দ্রুত লিংক",
-        newsletterTitle: "নতুন গল্প এলেই খবর পাও",
-        btnJoin: "যুক্ত হোন"
+        newsletterTitle: "গল্প লিখে পাঠাও",
+        btnJoin: "পাঠিয়ে দিন"
       },
       en: {
         brandName: "Moner Bhul",
@@ -867,8 +873,8 @@
         recentSent: "Your Recent Submissions (Local Preview)",
         footerTagline: "Bengali 2D horror storytelling & folklore. Automatically syncs new uploads directly from YouTube.",
         footerLinks: "Quick Links",
-        newsletterTitle: "Hear about new stories first",
-        btnJoin: "Join"
+        newsletterTitle: "Write & Send a Story",
+        btnJoin: "Send Story"
       }
     };
 
@@ -1490,13 +1496,34 @@
         showToast("ধন্যবাদ! আপনার বার্তাটি সফলভাবে গৃহীত হয়েছে।");
       });
 
-      // Newsletter Submit
-      document.getElementById("newsletterForm").addEventListener("submit", (e) => {
+      // Footer Quick Story Submit
+      document.getElementById("footerStoryForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = document.getElementById("newsletterEmail").value.trim();
-        if (!email) return;
+        const storyText = document.getElementById("footerStoryText").value.trim();
+        if (!storyText) return;
+
+        if (SITE_CONFIG.web3FormsAccessKey) {
+          try {
+            await fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                access_key: SITE_CONFIG.web3FormsAccessKey,
+                subject: "[Moner Bhul] নতুন দর্শকের গল্প",
+                message: storyText
+              })
+            });
+          } catch (err) {}
+        }
+
+        const subject = encodeURIComponent("মনের ভুল — দর্শকের পাঠানো গল্প");
+        const body = encodeURIComponent(storyText);
+        const mailLink = document.createElement("a");
+        mailLink.href = `mailto:monerbhul@gmail.com?subject=${subject}&body=${body}`;
+        mailLink.click();
+
         e.target.reset();
-        showToast("নিউজলেটারে যুক্ত হওয়ার জন্য ধন্যবাদ!");
+        showToast(state.lang === "bn" ? "ধন্যবাদ! আপনার গল্পটি monerbhul@gmail.com-এ পাঠানোর জন্য প্রস্তুত।" : "Thank you! Your story is ready to send to monerbhul@gmail.com.");
       });
 
       // Keyboard Escape closes modals
